@@ -1,5 +1,5 @@
 """
-email_poller.py — fetches unread emails from Gmail via IMAP.
+email_poller.py — fetches unread emails via IMAP.
 Returns a list of dicts with keys: uid, subject, sender, sender_email, body.
 """
 
@@ -7,9 +7,11 @@ import email
 import imaplib
 import re
 
+IMAP_SERVER = "outlook.office365.com"
+
 
 def fetch_unread(email_address: str, app_password: str) -> list[dict]:
-    mail = imaplib.IMAP4_SSL("imap.gmail.com")
+    mail = imaplib.IMAP4_SSL(IMAP_SERVER)
     mail.login(email_address, app_password)
     mail.select("inbox")
 
