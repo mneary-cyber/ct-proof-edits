@@ -24,7 +24,7 @@ def fetch_unread(email_address: str, app_password: str) -> list[dict]:
 
     results = []
     for uid in uids:
-        _, msg_data = mail.fetch(uid, "(RFC822)")
+        _, msg_data = mail.fetch(uid, "(BODY.PEEK[])")
         raw = msg_data[0][1]
         msg = email.message_from_bytes(raw)
 
