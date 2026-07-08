@@ -9,12 +9,13 @@ Then copy the printed GIDs into scripts/email_agent/config.py
 """
 
 import json
+import os
 import urllib.request
 
 # ── Fill these in before running ─────────────────────────────────────────────
-ASANA_PAT      = "YOUR_ASANA_PAT_HERE"
-PROJECT_GID    = "YOUR_PROJECT_GID_HERE"
-WORKSPACE_GID  = "YOUR_WORKSPACE_GID_HERE"
+ASANA_PAT      = os.environ.get("ASANA_PAT", "YOUR_ASANA_PAT_HERE")
+PROJECT_GID    = "1216389498298814"
+WORKSPACE_GID  = "8437193015852"
 # ─────────────────────────────────────────────────────────────────────────────
 
 BASE    = "https://app.asana.com/api/1.0"

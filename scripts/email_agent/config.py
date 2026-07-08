@@ -1,7 +1,7 @@
 import os
 
 # --- Email inbox ---
-EMAIL_ADDRESS    = "your-inbox@gmail.com"   # Gmail address the agent polls
+EMAIL_ADDRESS    = "grouponnaproofedits@gmail.com"
 EMAIL_APP_PASSWORD = os.environ.get("EMAIL_APP_PASSWORD", "")
 
 # --- Anthropic ---
@@ -9,26 +9,26 @@ ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 
 # --- Asana ---
 ASANA_PAT         = os.environ.get("ASANA_PAT", "")
-ASANA_PROJECT_GID = "YOUR_PROJECT_GID"
+ASANA_PROJECT_GID = "1216389498298814"
 
-# Custom field GIDs — populate by running setup_asana_fields.py
-ASANA_REQUEST_TYPE_FIELD_GID = ""
+# Custom field GIDs
+ASANA_REQUEST_TYPE_FIELD_GID = "1216390028441895"
 ASANA_REQUEST_TYPE_ENUM_GIDS = {
-    "Copy / Text Change":  "",
-    "Image Swap":          "",
-    "Offer / Deal Change": "",
-    "Layout Change":       "",
-    "Other":               "",
+    "Copy / Text Change":  "1216390028441896",
+    "Image Swap":          "1216390028441897",
+    "Offer / Deal Change": "1216390028441898",
+    "Layout Change":       "1216390028441899",
+    "Other":               "1216390028441900",
 }
-ASANA_EMAIL_NAME_FIELD_GID   = ""
-ASANA_AM_NAME_FIELD_GID      = ""
-ASANA_AM_EMAIL_FIELD_GID     = ""
-ASANA_EDIT_DESC_FIELD_GID    = ""
-ASANA_CONFIDENCE_FIELD_GID   = ""
+ASANA_EMAIL_NAME_FIELD_GID   = "1216390067925615"
+ASANA_AM_NAME_FIELD_GID      = "1216389906593155"
+ASANA_AM_EMAIL_FIELD_GID     = "1216390086315528"
+ASANA_EDIT_DESC_FIELD_GID    = "1216390067881209"
+ASANA_CONFIDENCE_FIELD_GID   = "1216389907051912"
 ASANA_CONFIDENCE_ENUM_GIDS   = {
-    "high": "",
-    "low":  "",
+    "high": "1216389907051913",
+    "low":  "1216389907051914",
 }
 
-# Section GIDs — populate after running setup_asana_fields.py
+# Section GIDs — add the Flagged section GID once created in Asana
 ASANA_FLAGGED_SECTION_GID = ""   # GID of the "Flagged" section
