@@ -7,12 +7,16 @@ import email
 import imaplib
 import re
 
-IMAP_SERVER = "outlook.office365.com"
+IMAP_SERVER = "imap.gmail.com"
+
+
+def _clean_password(app_password: str) -> str:
+    return "".join(c for c in app_password if c.isalnum())
 
 
 def fetch_unread(email_address: str, app_password: str) -> list[dict]:
     mail = imaplib.IMAP4_SSL(IMAP_SERVER)
-    mail.login(email_address, app_password)
+    mail.login(email_address, _clean_password(app_password))
     mail.select("inbox")
 
     _, data = mail.search(None, "UNSEEN")
@@ -42,8 +46,8 @@ def fetch_unread(email_address: str, app_password: str) -> list[dict]:
 
 
 def mark_read(email_address: str, app_password: str, uid: str):
-    mail = imaplib.IMAP4_SSL("imap.gmail.com")
-    mail.login(email_address, app_password)
+    mail = imaplib.IMAP4_SSL(IMAP_SERVER)
+    mail.login(email_address, _clean_password(app_password))
     mail.select("inbox")
     mail.store(uid, "+FLAGS", "\\Seen")
     mail.logout()
