@@ -63,6 +63,10 @@ Groupon NA Content Team
     _send(email_address, app_password, to_email, subject, body)
 
 
+def _clean_password(pw: str) -> str:
+    return "".join(c for c in pw if c.isalnum())
+
+
 def _send(from_addr: str, app_password: str, to_addr: str, subject: str, body: str):
     msg = MIMEMultipart()
     msg["From"]    = from_addr
@@ -70,7 +74,10 @@ def _send(from_addr: str, app_password: str, to_addr: str, subject: str, body: s
     msg["Subject"] = subject
     msg.attach(MIMEText(body, "plain"))
 
-    with smtplib.SMTP("smtp.office365.com", 587) as server:
-        server.starttls()
-        server.login(from_addr, app_password)
+    import ssl
+    context = ssl.create_default_context()
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.ehlo()
+        server.starttls(context=context)
+        server.login(from_addr, _clean_password(app_password))
         server.sendmail(from_addr, to_addr, msg.as_string())

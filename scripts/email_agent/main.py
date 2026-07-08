@@ -15,8 +15,8 @@ import traceback
 from . import config
 from .email_poller import fetch_unread, mark_read
 from .email_parser import parse_email
-from .asana_client import create_task
-from .notifier    import send_confirmation
+from .asana_client import create_task, get_completed_tasks, get_task_stories, add_comment
+from .notifier    import send_confirmation, send_completion
 
 
 def run():
@@ -64,6 +64,54 @@ def run():
             # Continue to next email rather than crashing the whole run
 
 
+def check_completions():
+    """Send completion emails for tasks marked done in Asana since last 30 days."""
+    print("\nChecking for completed tasks…")
+    NOTIFIED_MARKER = "COMPLETION_EMAIL_SENT"
+
+    completed = get_completed_tasks(config.ASANA_PAT, config.ASANA_PROJECT_GID)
+    print(f"  {len(completed)} completed task(s) found")
+
+    for task in completed:
+        task_gid  = task["gid"]
+        task_name = task["name"]
+        task_url  = f"https://app.asana.com/0/{config.ASANA_PROJECT_GID}/{task_gid}"
+
+        # Check if we've already sent a completion email for this task
+        stories = get_task_stories(config.ASANA_PAT, task_gid)
+        if any(NOTIFIED_MARKER in (s.get("text") or "") for s in stories):
+            continue
+
+        # Extract AM email and name from custom fields
+        am_email = ""
+        am_name  = ""
+        for cf in task.get("custom_fields") or []:
+            if cf.get("gid") == config.ASANA_AM_EMAIL_FIELD_GID:
+                am_email = cf.get("text_value") or ""
+            if cf.get("gid") == config.ASANA_AM_NAME_FIELD_GID:
+                am_name = cf.get("text_value") or ""
+
+        if not am_email:
+            print(f"  Skipping {task_name!r} — no AM email on task")
+            continue
+
+        try:
+            send_completion(
+                email_address = config.EMAIL_ADDRESS,
+                app_password  = config.EMAIL_APP_PASSWORD,
+                to_email      = am_email,
+                am_name       = am_name,
+                task_name     = task_name,
+                task_url      = task_url,
+            )
+            add_comment(config.ASANA_PAT, task_gid, NOTIFIED_MARKER)
+            print(f"  Completion email sent to {am_email} for {task_name!r}")
+        except Exception:
+            print(f"  ERROR sending completion email for {task_name!r}:")
+            traceback.print_exc()
+
+
 if __name__ == "__main__":
     run()
+    check_completions()
     sys.exit(0)

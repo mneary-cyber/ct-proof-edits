@@ -88,6 +88,19 @@ def create_task(pat: str, parsed: dict, config) -> dict:
 
 
 def get_completed_tasks(pat: str, project_gid: str) -> list[dict]:
-    """Return all completed tasks in the project."""
-    resp = _get(pat, f"/projects/{project_gid}/tasks?completed_since=now&opt_fields=gid,name,completed,custom_fields,stories")
+    """Return tasks completed in the last 30 days."""
+    from datetime import datetime, timedelta, timezone
+    since = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    resp = _get(pat, f"/projects/{project_gid}/tasks?completed_since={since}&opt_fields=gid,name,completed,custom_fields")
+    return [t for t in resp.get("data", []) if t.get("completed")]
+
+
+def get_task_stories(pat: str, task_gid: str) -> list[dict]:
+    """Return all stories (comments/activity) on a task."""
+    resp = _get(pat, f"/tasks/{task_gid}/stories?opt_fields=gid,text,type")
     return resp.get("data", [])
+
+
+def add_comment(pat: str, task_gid: str, text: str):
+    """Add a comment to a task."""
+    _post(pat, f"/tasks/{task_gid}/stories", {"text": text})
