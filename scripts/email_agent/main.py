@@ -24,7 +24,15 @@ def run():
     emails = fetch_unread(config.EMAIL_ADDRESS, config.EMAIL_APP_PASSWORD)
     print(f"  {len(emails)} unread email(s) found")
 
+    SKIP_DOMAINS = {"accounts.google.com", "google.com", "googlemail.com"}
+
     for em in emails:
+        sender_domain = em["sender_email"].split("@")[-1].lower()
+        if sender_domain in SKIP_DOMAINS:
+            print(f"\nSkipping system email from {em['sender_email']}: {em['subject']!r}")
+            mark_read(config.EMAIL_ADDRESS, config.EMAIL_APP_PASSWORD, em["uid"])
+            continue
+
         print(f"\nProcessing: {em['subject']!r} from {em['sender_email']}")
         try:
             parsed = parse_email(em, config.ANTHROPIC_API_KEY)

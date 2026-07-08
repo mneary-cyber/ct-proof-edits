@@ -14,10 +14,11 @@ Returns a dict:
 """
 
 import json
+import urllib.error
 import urllib.request
 
 ANTHROPIC_API = "https://api.anthropic.com/v1/messages"
-MODEL         = "claude-sonnet-4-6"
+MODEL         = "claude-haiku-4-5-20251001"
 
 SYSTEM_PROMPT = """You are an assistant that parses emails sent by Account Managers (AMs)
 requesting edits to marketing email proofs. Your job is to extract structured information.
@@ -77,8 +78,12 @@ def parse_email(email_dict: dict, anthropic_api_key: str) -> dict:
         },
     )
 
-    with urllib.request.urlopen(req, timeout=30) as r:
-        resp = json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            resp = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Anthropic API error {e.code}: {body}") from e
 
     text = resp["content"][0]["text"].strip()
     # Strip markdown code fences if present
